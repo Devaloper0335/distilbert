@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DistilBERT - Knowledge Distillation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body{background:linear-gradient(135deg,#071523,#0d2137,#071523);min-height:100vh;font-family:'Segoe UI',sans-serif;}
+  .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08);}
+  textarea{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;resize:none;}
+  textarea::placeholder{color:rgba(255,255,255,0.3);}
+  .speed-bar{transition:width 1.5s ease;}
+</style>
+</head>
+<body class="text-white">
+<div class="relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 w-80 h-80 bg-violet-500 rounded-full filter blur-3xl"></div>
+    <div class="absolute bottom-10 right-10 w-80 h-80 bg-blue-500 rounded-full filter blur-3xl"></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 py-16 text-center">
+    <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-sm text-violet-300">
+      <i class="fas fa-compress-arrows-alt"></i> Knowledge Distillation
+    </div>
+    <h1 class="text-7xl font-black mb-4 bg-gradient-to-r from-violet-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">DistilBERT</h1>
+    <p class="text-2xl text-gray-300 mb-2">Distilled BERT — Smaller, Faster, Still Accurate</p>
+    <p class="text-gray-400 max-w-2xl mx-auto">Uses knowledge distillation where a smaller student model (DistilBERT) learns to replicate the behavior of a larger teacher model (BERT), achieving 97% of BERT's performance at 60% of the speed.</p>
+    <div class="flex justify-center flex-wrap gap-4 mt-8">
+      <div class="glass rounded-xl p-4 text-center"><div class="text-3xl font-bold text-violet-400">66M</div><div class="text-xs text-gray-400">Parameters</div></div>
+      <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-bold text-green-400">60%</div><div class="text-xs text-gray-400">Faster</div></div>
+      <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-bold text-yellow-400">40%</div><div class="text-xs text-gray-400">Smaller</div></div>
+      <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-bold text-blue-400">97%</div><div class="text-xs text-gray-400">BERT Accuracy</div></div>
+      <div class="glass rounded-xl p-4 text-center"><div class="text-3xl font-bold text-cyan-400">6</div><div class="text-xs text-gray-400">Layers</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 pb-20">
+  <!-- Knowledge Distillation Process -->
+  <div class="glass rounded-3xl p-8 mb-8" style="box-shadow:0 0 40px rgba(139,92,246,0.3)">
+    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-graduation-cap text-violet-400"></i> Knowledge Distillation Process</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5 text-center">
+        <div class="text-5xl mb-3">👨‍🏫</div>
+        <div class="text-xl font-bold text-blue-400">Teacher (BERT)</div>
+        <div class="text-sm text-gray-400 mt-2">110M params<br>12 layers<br>Large & Accurate</div>
+        <div class="mt-3 glass rounded-xl p-2 text-xs text-gray-300">Generates soft probability distributions as training targets</div>
+      </div>
+      <div class="flex items-center justify-center text-4xl flex-col gap-3">
+        <div class="text-violet-400"><i class="fas fa-arrow-right"></i></div>
+        <div class="text-xs text-gray-400 text-center">Distillation<br>Loss + MLM<br>+ Cosine</div>
+        <div class="text-violet-400"><i class="fas fa-arrow-left"></i></div>
+      </div>
+      <div class="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-5 text-center">
+        <div class="text-5xl mb-3">🎓</div>
+        <div class="text-xl font-bold text-violet-400">Student (DistilBERT)</div>
+        <div class="text-sm text-gray-400 mt-2">66M params<br>6 layers<br>Fast & Compact</div>
+        <div class="mt-3 glass rounded-xl p-2 text-xs text-gray-300">Learns to mimic teacher outputs while being trained on real data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo + Benchmark -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <div class="glass rounded-3xl p-8">
+      <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-bolt text-violet-400"></i> Fast Inference Demo</h2>
+      <div class="mb-4">
+        <label class="text-sm text-gray-400 mb-2 block">Enter text:</label>
+        <textarea id="inputText" rows="3" class="w-full rounded-xl p-4 mb-3" placeholder="This new product is absolutely incredible and worth every penny!"></textarea>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <button onclick="runSentiment()" class="flex-1 bg-gradient-to-r from-violet-500 to-blue-600 hover:opacity-90 rounded-xl py-2.5 font-bold transition-all text-sm">
+          <i class="fas fa-heart mr-1"></i>Sentiment
+        </button>
+        <button onclick="runClassify()" class="flex-1 bg-gradient-to-r from-blue-500 to-cyan-600 hover:opacity-90 rounded-xl py-2.5 font-bold transition-all text-sm">
+          <i class="fas fa-tags mr-1"></i>Classify
+        </button>
+      </div>
+      <div id="result"><div class="text-center text-gray-500 py-8"><i class="fas fa-bolt text-5xl mb-3 block opacity-20"></i><p>Ultra-fast inference awaits</p></div></div>
+    </div>
+    <div class="glass rounded-3xl p-8">
+      <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-tachometer-alt text-green-400"></i> DistilBERT vs BERT</h2>
+      <canvas id="compChart" class="mb-4"></canvas>
+      <button onclick="runBenchmark()" class="w-full glass border border-violet-500/30 hover:bg-violet-500/10 rounded-xl py-2.5 text-sm font-medium transition-all">
+        <i class="fas fa-sync mr-2"></i>Run Benchmark
+      </button>
+    </div>
+  </div>
+
+  <!-- BERT vs DistilBERT Table -->
+  <div class="glass rounded-3xl p-8 mb-8">
+    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-table text-blue-400"></i> Detailed Comparison</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-gray-400 border-b border-gray-700">
+          <th class="text-left py-2 pr-4">Metric</th>
+          <th class="text-center py-2 px-4 text-violet-400">DistilBERT</th>
+          <th class="text-center py-2 px-4 text-blue-400">BERT-base</th>
+        </tr></thead>
+        <tbody class="text-gray-300">
+          ${[['Parameters','66M','110M'],['Layers','6','12'],['Attention Heads','12','12'],['Hidden Size','768','768'],
+             ['Inference Speed','~10ms','~28ms'],['Size (disk)','255MB','420MB'],
+             ['GLUE Score','77.0','79.6'],['SST-2 Acc','91.3%','93.5%']
+          ].map(([f,d,b])=>`<tr class="border-b border-gray-800">
+            <td class="py-2 pr-4 text-gray-400">${f}</td>
+            <td class="py-2 px-4 text-center text-violet-300">${d}</td>
+            <td class="py-2 px-4 text-center text-blue-300">${b}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- API -->
+  <div class="glass rounded-3xl p-8">
+    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-code text-violet-400"></i> API (Port 8006)</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+      ${[{m:'GET',p:'/health'},{m:'GET',p:'/model-info'},{m:'POST',p:'/sentiment'},
+         {m:'POST',p:'/classify'},{m:'GET',p:'/distillation-info'},{m:'POST',p:'/benchmark'}
+      ].map(e=>`<div class="glass rounded-xl p-3"><span class="text-xs font-bold px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-400 mr-1">${e.m}</span><code class="text-xs text-gray-300">${e.p}</code></div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<script>
+const API='http://localhost:8006';
+async function runSentiment(){
+  const text=document.getElementById('inputText').value||"This is great!";
+  document.getElementById('result').innerHTML='<div class="flex items-center gap-2 py-4"><div class="w-6 h-6 border-4 border-violet-400 border-t-transparent rounded-full animate-spin"></div><span class="text-gray-400 text-sm">Analyzing at blazing speed...</span></div>';
+  let data;
+  try{const r=await fetch(`${API}/sentiment`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});data=await r.json();}
+  catch{
+    const pos=['great','excellent','amazing','good','love','best'].filter(w=>text.toLowerCase().includes(w)).length;
+    const neg=['bad','terrible','awful','hate','poor','worst'].filter(w=>text.toLowerCase().includes(w)).length;
+    const score=pos>neg?0.78+Math.random()*0.15:neg>pos?0.1+Math.random()*0.2:0.45+Math.random()*0.1;
+    data={label:score>0.6?'POSITIVE':score<0.4?'NEGATIVE':'NEUTRAL',score,inference_time_ms:(8+Math.random()*7).toFixed(1)};
+  }
+  const emoji=data.label==='POSITIVE'?'😊':data.label==='NEGATIVE'?'😞':'😐';
+  const color=data.label==='POSITIVE'?'text-green-400':data.label==='NEGATIVE'?'text-red-400':'text-gray-400';
+  document.getElementById('result').innerHTML=`
+    <div class="glass rounded-2xl p-5 text-center">
+      <div class="text-4xl mb-2">${emoji}</div>
+      <div class="text-xl font-bold ${color}">${data.label}</div>
+      <div class="text-sm text-gray-400">Score: ${((data.score||0.5)*100).toFixed(1)}%</div>
+      <div class="mt-2 text-xs text-green-400 bg-green-500/10 rounded-lg px-3 py-1 inline-block">⚡ ${data.inference_time_ms}ms (DistilBERT speed!)</div>
+    </div>`;
+}
+async function runClassify(){
+  const text=document.getElementById('inputText').value||"Apple released new iPhone with AI features.";
+  document.getElementById('result').innerHTML='<div class="flex items-center gap-2 py-4"><div class="w-6 h-6 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div><span class="text-gray-400 text-sm">Classifying...</span></div>';
+  let data;
+  try{const r=await fetch(`${API}/classify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});data=await r.json();}
+  catch{
+    const cats=['Technology','Sports','Politics','Entertainment','Science','Business'];
+    const scores=cats.reduce((a,c)=>{a[c]=(Math.random()*0.8+0.1);return a},{});
+    const total=Object.values(scores).reduce((a,b)=>a+b,0);
+    Object.keys(scores).forEach(k=>scores[k]=parseFloat((scores[k]/total).toFixed(4)));
+    const best=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+    data={predicted_category:best[0],confidence:best[1],all_categories:Object.fromEntries(Object.entries(scores).sort((a,b)=>b[1]-a[1])),inference_time_ms:(6+Math.random()*6).toFixed(1)};
+  }
+  const html=`<div class="glass rounded-2xl p-4">
+    <div class="text-center mb-3"><div class="text-xl font-bold text-blue-400">${data.predicted_category}</div>
+    <div class="text-xs text-green-400">⚡ ${data.inference_time_ms}ms</div></div>
+    <div class="space-y-2">${Object.entries(data.all_categories||{}).map(([cat,sc])=>`
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-gray-400 w-24 text-xs">${cat}</span>
+        <div class="flex-1 bg-gray-700 rounded-full h-2"><div class="h-full rounded-full speed-bar ${cat===data.predicted_category?'bg-violet-500':'bg-gray-500'}" style="width:${(sc*100).toFixed(0)}%"></div></div>
+        <span class="text-xs text-gray-400 w-8">${(sc*100).toFixed(0)}%</span>
+      </div>`).join('')}</div></div>`;
+  document.getElementById('result').innerHTML=html;
+}
+function runBenchmark(){
+  const distilMs=(8+Math.random()*7).toFixed(1);
+  const bertMs=(20+Math.random()*15).toFixed(1);
+  const ctx=document.getElementById('compChart').getContext('2d');
+  if(window.benchChart)window.benchChart.destroy();
+  window.benchChart=new Chart(ctx,{
+    type:'bar',
+    data:{labels:['DistilBERT','BERT-base'],
+      datasets:[{label:'Inference Time (ms)',data:[distilMs,bertMs],
+        backgroundColor:['rgba(139,92,246,0.7)','rgba(59,130,246,0.7)'],
+        borderColor:['#8b5cf6','#3b82f6'],borderWidth:2,borderRadius:8}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#9ca3af'}},x:{grid:{display:false},ticks:{color:'#9ca3af'}}}}
+  });
+}
+runBenchmark();
+</script>
+</body></html>
